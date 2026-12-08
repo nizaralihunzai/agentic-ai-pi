@@ -8,8 +8,8 @@ A human must approve every state-changing action. **Synthetic data only. Never u
 ### Roadmap
 | # | Milestone | Status |
 |---|---|---|
-| M0 | Project scaffolding, config, smoke tests | **current** |
-| M1 | Domain models, seeded synthetic data, repository, rules-based diagnosis, approval state machine | |
+| M0 | Project scaffolding, config, smoke tests | done |
+| M1 | Domain models, seeded synthetic data, repository, rules-based diagnosis, approval state machine | **current** |
 | M2 | FastAPI: read endpoints + approval endpoints | |
 | M3 | Claude API: single call explaining the rules-based report (structured output) | |
 | M4 | Agent tool loop: read + propose tools only, step cap | |
@@ -24,7 +24,19 @@ pip install -r requirements-dev.txt
 pytest
 ruff check .
 ruff format .
+python -m payment_assistant.data_gen                    # regenerate data/synthetic_payments.json
+python -m payment_assistant.cli list-failed
+python -m payment_assistant.cli investigate TXN-0035
 ```
+
+## Code map
+- `domain/models.py`: pydantic models and enums (frozen; validators enforce synthetic-only data)
+- `domain/rules.py`: deterministic diagnosis (`diagnose`) and the `RULES` table
+- `domain/approval.py`: approval state machine and human-only decision rule
+- `repository.py`: `PaymentRepository` Protocol + `InMemoryRepository`
+- `services/investigation.py`: read-only `investigate()`
+- `services/actions.py`: `propose_action` / `approve` / `reject` / `execute`, all audited
+- Actor IDs: `human:<name>`, `agent:<name>`, `system:<name>`. Only `human:` actors may approve or reject.
 
 ## Coding standards
 - Python 3.12+, type hints everywhere, `src/` layout (`src/payment_assistant`).

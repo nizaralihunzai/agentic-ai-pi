@@ -8,7 +8,9 @@ version = "0.1.0"
 description = "AI Payment Investigation Assistant (synthetic data only)"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "pydantic>=2",
+]
 
 [project.optional-dependencies]
 dev = [
